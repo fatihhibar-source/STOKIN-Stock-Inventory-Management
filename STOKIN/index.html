@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172554">
+  <title>STOKIN — Stock Inventory Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="STOKIN Dashboard">
+        <span class="brand-mark"><i data-lucide="boxes"></i></span>
+        <span><strong>STOKIN</strong><small>Stock Management</small></span>
+      </a>
+      <div class="nav-label">MENU UTAMA</div>
+      <nav class="nav-menu" id="navMenu">
+        <button class="nav-link active" data-page="dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</button>
+        <button class="nav-link" data-page="products"><i data-lucide="package"></i>Data Barang</button>
+        <button class="nav-link" data-page="incoming"><i data-lucide="package-plus"></i>Barang Masuk</button>
+        <button class="nav-link" data-page="pos"><i data-lucide="shopping-cart"></i>Transaksi Penjualan</button>
+        <button class="nav-link" data-page="history"><i data-lucide="receipt-text"></i>Riwayat Transaksi</button>
+        <button class="nav-link" data-page="reports"><i data-lucide="chart-no-axes-combined"></i>Laporan</button>
+        <button class="nav-link" data-page="settings"><i data-lucide="settings"></i>Pengaturan</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon"><i data-lucide="lightbulb"></i></span><strong>Kelola warung lebih mudah</strong><p>Pantau stok dan transaksi dalam satu tempat.</p></div>
+        <div class="profile-mini"><span class="avatar">AD</span><span><strong id="sidebarOwner">Administrator</strong><small>Pemilik Warung</small></span><i data-lucide="more-horizontal"></i></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left"><button class="icon-button mobile-menu" id="menuToggle" aria-label="Buka menu"><i data-lucide="menu"></i></button><div><p class="eyebrow" id="pageEyebrow">RINGKASAN</p><h1 id="pageTitle">Dashboard</h1></div></div>
+        <div class="topbar-right"><span class="today-chip"><i data-lucide="calendar-days"></i><span id="todayText"></span></span><button class="icon-button notification-button" id="notificationBtn" aria-label="Peringatan stok"><i data-lucide="bell"></i><span class="notification-dot" id="notificationDot"></span></button><span class="avatar top-avatar">AD</span></div>
+      </header>
+      <div class="page-container">
+        <section class="page active" id="page-dashboard">
+          <div class="welcome-row"><div><h2>Selamat datang di STOKIN 👋</h2><p>Berikut ringkasan aktivitas warung Anda hari ini.</p></div><button class="btn btn-primary" data-go="pos"><i data-lucide="plus"></i>Transaksi Baru</button></div>
+          <div class="stats-grid" id="dashboardStats"></div>
+          <div class="dashboard-grid">
+            <div class="panel chart-panel"><div class="panel-heading"><div><h3>Grafik Penjualan</h3><p>Performa penjualan 7 hari terakhir</p></div><span class="soft-badge"><span class="live-dot"></span>Data terbaru</span></div><div class="chart-wrap"><canvas id="salesChart"></canvas></div></div>
+            <div class="panel"><div class="panel-heading"><div><h3>Perlu Perhatian</h3><p>Barang dengan stok menipis</p></div><button class="text-button" data-go="products">Lihat semua</button></div><div id="lowStockList" class="stock-list"></div></div>
+          </div>
+          <div class="panel table-panel"><div class="panel-heading"><div><h3>Transaksi Terbaru</h3><p>Aktivitas penjualan terkini</p></div><button class="text-button" data-go="history">Lihat riwayat <i data-lucide="arrow-right"></i></button></div><div class="table-scroll"><table><thead><tr><th>ID TRANSAKSI</th><th>WAKTU</th><th>ITEM</th><th>PEMBAYARAN</th><th>STATUS</th></tr></thead><tbody id="recentTransactions"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-products">
+          <div class="section-toolbar"><div><h2>Data Barang</h2><p>Kelola seluruh produk dan persediaan warung.</p></div><button class="btn btn-primary" id="addProductBtn"><i data-lucide="plus"></i>Tambah Barang</button></div>
+          <div class="panel"><div class="filter-row"><div class="search-box"><i data-lucide="search"></i><input id="productSearch" placeholder="Cari nama atau ID barang..."></div><select id="categoryFilter"><option value="">Semua Kategori</option></select><span class="result-count" id="productCount"></span></div><div class="table-scroll"><table><thead><tr><th>BARANG</th><th>KATEGORI</th><th>HARGA BELI</th><th>HARGA JUAL</th><th>STOK</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="productsTable"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-incoming">
+          <div class="section-toolbar"><div><h2>Barang Masuk</h2><p>Catat penambahan persediaan barang.</p></div></div>
+          <div class="two-column">
+            <div class="panel form-panel"><div class="panel-heading"><div><h3>Tambah Stok</h3><p>Masukkan detail barang yang diterima.</p></div><span class="form-icon"><i data-lucide="package-plus"></i></span></div>
+              <form id="incomingForm" class="form-grid"><label class="full">Pilih Barang<select id="incomingProduct" required></select></label><label>Jumlah Masuk<input id="incomingQty" type="number" min="1" step="1" placeholder="Contoh: 20" required></label><label>Harga Beli / Unit<input id="incomingPrice" type="number" min="0" step="100" placeholder="Contoh: 3000" required></label><div class="full total-preview"><span>Perkiraan total biaya</span><strong id="incomingTotal">Rp0</strong></div><button class="btn btn-primary full" type="submit"><i data-lucide="save"></i>Simpan Barang Masuk</button></form>
+            </div>
+            <div class="panel"><div class="panel-heading"><div><h3>Informasi</h3><p>Alur pencatatan barang masuk</p></div></div><div class="info-list"><div><span>1</span><p><strong>Pilih barang</strong><small>Pilih produk yang sudah terdaftar.</small></p></div><div><span>2</span><p><strong>Masukkan jumlah</strong><small>Isi jumlah dan harga beli per unit.</small></p></div><div><span>3</span><p><strong>Simpan data</strong><small>Stok akan bertambah secara otomatis.</small></p></div></div></div>
+          </div>
+          <div class="panel table-panel"><div class="panel-heading"><div><h3>Riwayat Barang Masuk</h3><p>Daftar penerimaan persediaan.</p></div></div><div class="table-scroll"><table><thead><tr><th>NOMOR</th><th>TANGGAL</th><th>NAMA BARANG</th><th>JUMLAH</th><th>HARGA / UNIT</th><th>TOTAL</th></tr></thead><tbody id="incomingTable"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-pos">
+          <div class="section-toolbar"><div><h2>Transaksi Penjualan</h2><p>Pilih produk dan proses pembayaran pelanggan.</p></div><span class="soft-badge"><span class="live-dot"></span>Mode kasir</span></div>
+          <div class="pos-layout"><div class="panel product-picker"><div class="panel-heading"><div><h3>Pilih Produk</h3><p>Produk yang tersedia untuk dijual.</p></div></div><div class="search-box pos-search"><i data-lucide="search"></i><input id="posSearch" placeholder="Cari produk..."></div><div class="pos-products" id="posProducts"></div></div>
+            <div class="panel cart-panel"><div class="panel-heading"><div><h3>Keranjang</h3><p><span id="cartCount">0</span> item dipilih</p></div><button class="text-button danger-text" id="clearCart">Kosongkan</button></div><div id="cartItems" class="cart-items"><div class="empty-state"><i data-lucide="shopping-basket"></i><strong>Keranjang masih kosong</strong><span>Pilih produk untuk memulai transaksi.</span></div></div><div class="checkout"><div class="checkout-line"><span>Subtotal</span><strong id="cartSubtotal">Rp0</strong></div><div class="checkout-line total-line"><span>Total Pembayaran</span><strong id="cartTotal">Rp0</strong></div><label class="payment-label">Uang Diterima<input id="cashReceived" type="number" min="0" placeholder="Masukkan nominal pembayaran"></label><div class="checkout-line change-line"><span>Kembalian</span><strong id="changeAmount">Rp0</strong></div><button class="btn btn-primary checkout-btn" id="checkoutBtn" disabled><i data-lucide="check-circle"></i>Proses Transaksi</button></div></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-history">
+          <div class="section-toolbar"><div><h2>Riwayat Transaksi</h2><p>Lihat dan telusuri transaksi penjualan warung.</p></div></div>
+          <div class="panel"><div class="filter-row"><div class="search-box"><i data-lucide="search"></i><input id="historySearch" placeholder="Cari ID transaksi..."></div><input type="date" id="historyDate" class="date-input"><button class="btn btn-light btn-small" id="resetHistory">Reset Filter</button></div><div class="table-scroll"><table><thead><tr><th>ID TRANSAKSI</th><th>TANGGAL & WAKTU</th><th>JUMLAH ITEM</th><th>TOTAL</th><th>DIBAYAR</th><th>KEMBALIAN</th><th>AKSI</th></tr></thead><tbody id="historyTable"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-reports">
+          <div class="section-toolbar"><div><h2>Laporan Penjualan</h2><p>Analisis pendapatan dan performa penjualan.</p></div><div class="toolbar-actions"><button class="btn btn-light" id="exportCsv"><i data-lucide="download"></i>Ekspor CSV</button><button class="btn btn-primary" id="printReport"><i data-lucide="printer"></i>Cetak Laporan</button></div></div>
+          <div class="report-filter panel"><label>Periode Laporan<select id="reportPeriod"><option value="all">Semua Waktu</option><option value="today">Hari Ini</option><option value="week">7 Hari Terakhir</option><option value="month">Bulan Ini</option><option value="custom">Rentang Tanggal</option></select></label><label id="startDateWrap" class="hidden">Dari Tanggal<input type="date" id="reportStart"></label><label id="endDateWrap" class="hidden">Sampai Tanggal<input type="date" id="reportEnd"></label></div>
+          <div class="stats-grid report-stats" id="reportStats"></div>
+          <div class="panel chart-panel report-chart"><div class="panel-heading"><div><h3>Tren Penjualan</h3><p>Visualisasi pendapatan sesuai periode laporan.</p></div></div><div class="chart-wrap"><canvas id="reportChart"></canvas></div></div>
+          <div class="panel table-panel"><div class="panel-heading"><div><h3>Ringkasan Transaksi</h3><p>Transaksi yang termasuk dalam periode laporan.</p></div></div><div class="table-scroll"><table><thead><tr><th>ID TRANSAKSI</th><th>TANGGAL</th><th>ITEM TERJUAL</th><th>PENDAPATAN</th><th>EST. LABA KOTOR</th></tr></thead><tbody id="reportTable"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-settings">
+          <div class="section-toolbar"><div><h2>Pengaturan</h2><p>Atur informasi warung dan preferensi aplikasi.</p></div></div>
+          <div class="settings-layout"><div class="panel form-panel"><div class="panel-heading"><div><h3>Informasi Warung</h3><p>Informasi ini digunakan pada tampilan aplikasi.</p></div></div><form id="settingsForm" class="form-grid"><label class="full">Nama Warung<input id="shopName" required></label><label class="full">Nama Pemilik<input id="ownerName" required></label><label class="full">Batas Minimum Stok<input id="minimumStock" type="number" min="1" required></label><button class="btn btn-primary full" type="submit"><i data-lucide="save"></i>Simpan Pengaturan</button></form></div>
+            <div class="panel about-panel"><span class="about-logo"><i data-lucide="boxes"></i></span><h3>STOKIN</h3><p>Stock Inventory Management</p><span class="version-pill">Versi 1.0.0</span><div class="about-divider"></div><p class="about-description">Aplikasi sederhana untuk membantu pemilik warung mengelola persediaan, transaksi penjualan, dan laporan secara lebih terstruktur.</p><small>© 2026 STOKIN. All rights reserved.</small></div></div>
+          <div class="panel danger-zone"><div><h3>Reset Data Demo</h3><p>Hapus seluruh perubahan dan kembalikan aplikasi ke data contoh awal.</p></div><button class="btn btn-danger-outline" id="resetData">Reset Data</button></div>
+        </section>
+      </div>
+      <footer class="footer"><span>© 2026 STOKIN — Stock Inventory Management</span><span>Dibuat untuk pengelolaan warung yang lebih efisien.</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="productModal"><div class="modal"><div class="modal-heading"><div><h3 id="productModalTitle">Tambah Barang</h3><p>Lengkapi informasi produk berikut.</p></div><button class="icon-button" data-close="productModal"><i data-lucide="x"></i></button></div><form id="productForm" class="form-grid"><input type="hidden" id="editProductId"><label class="full">Nama Barang<input id="productName" required placeholder="Contoh: Beras Premium"></label><label>Kategori<input id="productCategory" required placeholder="Contoh: Sembako"></label><label>Satuan<input id="productUnit" required placeholder="Contoh: pcs"></label><label>Harga Beli<input id="productBuy" type="number" min="0" required></label><label>Harga Jual<input id="productSell" type="number" min="0" required></label><label>Jumlah Stok<input id="productStock" type="number" min="0" required></label><label>Batas Minimum<input id="productMin" type="number" min="0" required></label><div class="modal-actions full"><button type="button" class="btn btn-light" data-close="productModal">Batal</button><button type="submit" class="btn btn-primary">Simpan Barang</button></div></form></div></div>
+  <div class="modal-backdrop" id="detailModal"><div class="modal"><div class="modal-heading"><div><h3>Detail Transaksi</h3><p>Rincian pembayaran pelanggan.</p></div><button class="icon-button" data-close="detailModal"><i data-lucide="x"></i></button></div><div id="transactionDetail"></div><div class="modal-actions"><button class="btn btn-light" data-close="detailModal">Tutup</button><button class="btn btn-primary" id="printReceipt"><i data-lucide="printer"></i>Cetak Struk</button></div></div></div>
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/script.js"></script>
+</body>
+</html>
